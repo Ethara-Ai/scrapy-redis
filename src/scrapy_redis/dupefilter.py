@@ -60,14 +60,7 @@ class RFPDupeFilter(BaseDupeFilter):
 
 
         """
-        server = get_redis_from_settings(settings)
-        # XXX: This creates one-time key. needed to support to use this
-        # class as standalone dupefilter with scrapy's default scheduler
-        # if scrapy passes spider on open() method this wouldn't be needed
-        # TODO: Use SCRAPY_JOB env as default and fallback to timestamp.
-        key = defaults.DUPEFILTER_KEY % {"timestamp": int(time.time())}
-        debug = settings.getbool("DUPEFILTER_DEBUG")
-        return cls(server, key=key, debug=debug)
+        pass
 
     @classmethod
     def from_crawler(cls, crawler):
@@ -83,7 +76,7 @@ class RFPDupeFilter(BaseDupeFilter):
             Instance of RFPDupeFilter.
 
         """
-        return cls.from_settings(crawler.settings)
+        pass
 
     def request_seen(self, request):
         """Returns True if request was already seen.
@@ -97,10 +90,7 @@ class RFPDupeFilter(BaseDupeFilter):
         bool
 
         """
-        fp = self.request_fingerprint(request)
-        # This returns the number of values added, zero if already exists.
-        added = self.server.sadd(self.key, fp)
-        return added == 0
+        pass
 
     def request_fingerprint(self, request):
         """Returns a fingerprint for a given request.
@@ -114,24 +104,8 @@ class RFPDupeFilter(BaseDupeFilter):
         str
 
         """
-        fingerprint_data = {
-            "method": to_unicode(request.method),
-            "url": canonicalize_url(request.url),
-            "body": (request.body or b"").hex(),
-        }
-        fingerprint_json = json.dumps(fingerprint_data, sort_keys=True)
-        return hashlib.sha1(fingerprint_json.encode()).hexdigest()
+        pass
 
-    @classmethod
-    def from_spider(cls, spider):
-        settings = spider.settings
-        server = get_redis_from_settings(settings)
-        dupefilter_key = settings.get(
-            "SCHEDULER_DUPEFILTER_KEY", defaults.SCHEDULER_DUPEFILTER_KEY
-        )
-        key = dupefilter_key % {"spider": spider.name}
-        debug = settings.getbool("DUPEFILTER_DEBUG")
-        return cls(server, key=key, debug=debug)
 
     def close(self, reason=""):
         """Delete data on close. Called by Scrapy's scheduler.
@@ -141,11 +115,11 @@ class RFPDupeFilter(BaseDupeFilter):
         reason : str, optional
 
         """
-        self.clear()
+        pass
 
     def clear(self):
         """Clears fingerprints data."""
-        self.server.delete(self.key)
+        pass
 
     def log(self, request, spider):
         """Logs given request.
@@ -156,14 +130,4 @@ class RFPDupeFilter(BaseDupeFilter):
         spider : scrapy.spiders.Spider
 
         """
-        if self.debug:
-            msg = "Filtered duplicate request: %(request)s"
-            self.logger.debug(msg, {"request": request}, extra={"spider": spider})
-        elif self.logdupes:
-            msg = (
-                "Filtered duplicate request %(request)s"
-                " - no more duplicates will be shown"
-                " (see DUPEFILTER_DEBUG to show all duplicates)"
-            )
-            self.logger.debug(msg, {"request": request}, extra={"spider": spider})
-            self.logdupes = False
+        pass

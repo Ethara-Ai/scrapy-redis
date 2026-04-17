@@ -52,19 +52,7 @@ def get_redis_from_settings(settings):
         Sets the `decode_responses` kwarg in Redis cls ctor
 
     """
-    params = defaults.REDIS_PARAMS.copy()
-    params.update(settings.getdict("REDIS_PARAMS"))
-    # XXX: Deprecate REDIS_* settings.
-    for source, dest in SETTINGS_PARAMS_MAP.items():
-        val = settings.get(source)
-        if val:
-            params[dest] = val
-
-    # Allow ``redis_cls`` to be a path to a class.
-    if isinstance(params.get("redis_cls"), str):
-        params["redis_cls"] = load_object(params["redis_cls"])
-
-    return get_redis(**params)
+    pass
 
 
 # Backwards compatible alias.
@@ -89,9 +77,4 @@ def get_redis(**kwargs):
         Redis client instance.
 
     """
-    redis_cls = kwargs.pop("redis_cls", defaults.REDIS_CLS)
-    url = kwargs.pop("url", None)
-    if url:
-        return redis_cls.from_url(url, **kwargs)
-    else:
-        return redis_cls(**kwargs)
+    pass
